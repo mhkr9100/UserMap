@@ -95,7 +95,7 @@ const NodeCard: React.FC<NodeCardProps> = ({
       id,
       label: newChildLabel.trim(),
       value: newChildValue.trim() || undefined,
-      nodeType: isCategory || isRoot ? 'fact' : 'fact',
+      nodeType: isRoot ? 'category' : 'fact',
       importance: 'medium',
       children: [],
     });
