@@ -298,7 +298,7 @@ export const DataStudioPage: React.FC<DataStudioPageProps> = ({
         <div>
           <h1 className="text-[14px] font-black text-gray-900 dark:text-white uppercase tracking-widest">Data Studio</h1>
           <p className="text-[11px] text-gray-400 dark:text-white/30">
-            Knowledge graph. Switch between MindMap, Tree, Flow Chart, and List views.
+            Your map, stored in this browser. Switch between MindMap, Tree, Flow Chart, and List views.
           </p>
         </div>
         <div className="ml-auto flex items-center gap-2 flex-wrap justify-end">

@@ -45,7 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activePage, onNavigate, theme,
         <BrandMark size={24} className="text-gray-900 dark:text-white" />
         <div>
           <div className="text-[10px] font-black uppercase tracking-[0.26em] text-gray-900 dark:text-white">UserMap</div>
-          <div className="text-[9px] text-gray-400 dark:text-white/30">Personal Context OS</div>
+          <div className="text-[9px] text-gray-400 dark:text-white/30">Local context store</div>
         </div>
       </div>
 

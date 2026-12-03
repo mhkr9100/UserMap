@@ -6,6 +6,8 @@ import type { PageNode } from '../types';
 interface DashboardPageProps {
   tree: PageNode;
   onNavigate: (page: SidebarPage) => void;
+  /** Number of AI engines connected in this browser (0 when none). */
+  connectedAICount?: number;
 }
 
 function countNodes(node: PageNode): number {
@@ -79,7 +81,7 @@ const EVENT_ICON: Record<string, string> = {
   'import.received': '📥',
   'import.parsed': '📄',
   'db.write': '💾',
-  'vector.indexed': '🔢',
+  'import.indexed': '🔢',
   'chat.retrieve': '🔎',
   'chat.answer': '💬',
   'custom_api.created': '🔗',
@@ -100,7 +102,7 @@ function relativeTime(iso: string): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ tree, onNavigate }) => {
+export const DashboardPage: React.FC<DashboardPageProps> = ({ tree, onNavigate, connectedAICount = 0 }) => {
   const totalNodes = countNodes(tree) - 1; // exclude root
   const totalCategories = countCategories(tree);
   const [logCount, setLogCount] = useState<number>(0);
@@ -116,9 +118,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ tree, onNavigate }
       .then((d) => setLogCount(d.total ?? 0))
       .catch(() => {});
 
-    fetch('/api/connectors?direction=pull')
+    fetch('/api/connectors')
       .then((r) => r.json())
-      .then((d) => setConnectorCount((d.connectors ?? []).filter((c: { enabled: boolean }) => c.enabled).length))
+      .then((d) => setConnectorCount((d.connectors ?? []).filter((c: { enabled: boolean; last_status?: string | null }) => c.enabled && c.last_status === 'connected').length))
       .catch(() => {});
 
     // Load recent activity from real logs
@@ -173,9 +175,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ tree, onNavigate }
         />
         <StatCard
           icon={<Plug size={18} />}
-          label="Active Connectors"
+          label="Connectors"
           value={connectorCount}
-          sub="pulling data"
+          sub="with saved settings"
           onClick={() => onNavigate('connectors')}
           accent="emerald"
         />
@@ -189,9 +191,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ tree, onNavigate }
         />
         <StatCard
           icon={<Bot size={18} />}
-          label="Prism Agent"
-          value="Active"
-          sub="always-on"
+          label="AI Engine"
+          value={connectedAICount > 0 ? 'Connected' : 'Not set up'}
+          sub="optional, used by chat"
           onClick={() => onNavigate('prism-agent')}
           accent="blue"
         />

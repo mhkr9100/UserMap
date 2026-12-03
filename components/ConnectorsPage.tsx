@@ -3,19 +3,19 @@ import { Plug, RefreshCw, Check, X, AlertCircle, Wifi, Clock, ArrowDown, ArrowUp
 import type { ConnectorConfig, CustomApi } from '../types';
 
 const CONNECTOR_META: Record<string, { label: string; logo: string; description: string }> = {
-  slack: { label: 'Slack', logo: '💬', description: 'Pull messages, channels, and DMs from your Slack workspace.' },
-  instagram: { label: 'Instagram', logo: '📸', description: 'Pull posts, likes, and stories from Instagram via Meta Graph API.' },
-  facebook: { label: 'Facebook', logo: '👥', description: 'Pull posts, reactions, and page activity from Facebook.' },
-  n8n: { label: 'n8n', logo: '⚡', description: 'Push structured context events to your n8n workflows via webhook.' },
-  make: { label: 'Make', logo: '🔧', description: 'Push events to Make (Integromat) scenarios via webhook.' },
-  webhook: { label: 'Custom Webhook', logo: '🔗', description: 'Push events to any custom endpoint. Supports standard JSON payloads.' },
+  slack: { label: 'Slack', logo: '💬', description: 'Stores a Slack token and sync interval. Fetching messages is not implemented yet.' },
+  instagram: { label: 'Instagram', logo: '📸', description: 'Stores an Instagram access token and sync interval. Fetching is not implemented yet.' },
+  facebook: { label: 'Facebook', logo: '👥', description: 'Stores a Facebook access token and sync interval. Fetching is not implemented yet.' },
+  n8n: { label: 'n8n', logo: '⚡', description: 'Stores an n8n webhook URL. Sending events is not implemented yet.' },
+  make: { label: 'Make', logo: '🔧', description: 'Stores a Make webhook URL. Sending events is not implemented yet.' },
+  webhook: { label: 'Custom Webhook', logo: '🔗', description: 'Stores a webhook URL for any endpoint. Sending events is not implemented yet.' },
 };
 
 const AI_ENGINE_META: Record<string, { label: string; logo: string; description: string; keyLabel: string; placeholder: string }> = {
-  chatgpt: { label: 'ChatGPT', logo: '🤖', description: 'OpenAI GPT-4 — state of the art for reasoning and code.', keyLabel: 'OpenAI API Key', placeholder: 'sk-…' },
-  claude: { label: 'Claude', logo: '🟣', description: 'Anthropic Claude — excellent for long-context analysis.', keyLabel: 'Anthropic API Key', placeholder: 'sk-ant-…' },
-  gemini: { label: 'Gemini', logo: '✦', description: 'Google Gemini Pro — fast multimodal reasoning.', keyLabel: 'Google API Key', placeholder: 'AIza…' },
-  ollama: { label: 'Ollama', logo: '🦙', description: 'Local Ollama instance — fully private, no API key required.', keyLabel: 'Ollama Base URL', placeholder: 'http://localhost:11434' },
+  chatgpt: { label: 'ChatGPT', logo: '🤖', description: 'Hosted API from OpenAI. Needs your own key.', keyLabel: 'OpenAI API Key', placeholder: 'API key' },
+  claude: { label: 'Claude', logo: '🟣', description: 'Hosted API from Anthropic. Needs your own key.', keyLabel: 'Anthropic API Key', placeholder: 'API key' },
+  gemini: { label: 'Gemini', logo: '✦', description: 'Hosted API from Google. Needs your own key.', keyLabel: 'Google API Key', placeholder: 'API key' },
+  ollama: { label: 'Ollama', logo: '🦙', description: 'Local Ollama server. No API key needed.', keyLabel: 'Ollama Base URL', placeholder: 'http://localhost:11434' },
 };
 
 const STATUS_ICON: Record<string, React.ReactNode> = {
@@ -26,10 +26,10 @@ const STATUS_ICON: Record<string, React.ReactNode> = {
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  connected: 'Connected',
+  connected: 'Settings saved',
   syncing: 'Syncing…',
   error: 'Error',
-  disconnected: 'Not connected',
+  disconnected: 'Not set up',
 };
 
 interface ConnectorCardProps {
@@ -74,7 +74,7 @@ const ConnectorCard: React.FC<ConnectorCardProps> = ({ connector, onToggle, onSy
           <div className="flex gap-4 mt-3 text-[10px] text-gray-400 dark:text-white/30">
             <span className="flex items-center gap-1">
               <Clock size={10} />
-              Last sync: {formatTime(connector.last_run)}
+              Last sync request: {formatTime(connector.last_run)}
             </span>
             {connector.direction === 'pull' && connector.frequency_sec > 0 && (
               <span className="flex items-center gap-1">
@@ -106,7 +106,7 @@ const ConnectorCard: React.FC<ConnectorCardProps> = ({ connector, onToggle, onSy
                 className="px-3 py-1.5 rounded-xl border border-black/10 dark:border-white/10 text-[11px] font-medium text-gray-700 dark:text-white/70 hover:bg-gray-50 dark:hover:bg-white/5 flex items-center gap-1 transition-colors"
               >
                 <RefreshCw size={10} />
-                Sync now
+                Request sync
               </button>
               <button
                 onClick={() => onToggle(connector.id, false)}
@@ -186,7 +186,7 @@ const ConfigureModal: React.FC<ConfigureModalProps> = ({ connector, onClose, onS
               />
             </label>
             <div className="p-3 rounded-xl bg-gray-50 dark:bg-white/5 text-[11px] text-gray-500 dark:text-white/30 space-y-1">
-              <p className="font-semibold">Sample payload UserMap will POST:</p>
+              <p className="font-semibold">Planned payload shape (nothing is sent yet):</p>
               <pre className="mt-1 text-[10px] overflow-x-auto">
 {`{
   "event": "user.update",
@@ -209,7 +209,7 @@ const ConfigureModal: React.FC<ConfigureModalProps> = ({ connector, onClose, onS
             }}
             className="flex-1 py-2.5 rounded-xl bg-violet-500 text-white text-[12px] font-bold hover:bg-violet-600 transition-colors"
           >
-            Save & Connect
+            Save
           </button>
           <button onClick={onClose} className="py-2.5 px-4 rounded-xl border border-black/10 dark:border-white/10 text-[12px] text-gray-600 dark:text-white/50 hover:bg-gray-50 dark:hover:bg-white/5">
             Cancel
@@ -256,7 +256,7 @@ const AIEngineCard: React.FC<{
                 : 'text-gray-500 dark:text-white/40 border-black/10 dark:border-white/10'
             }`}>
               {isConnected ? <Check size={10} /> : <X size={10} />}
-              {isConnected ? 'Connected' : 'Not connected'}
+              {isConnected ? 'Key saved' : 'Not set up'}
             </span>
           </div>
           <p className="text-[11px] text-gray-400 dark:text-white/30 mt-1 leading-relaxed">{meta.description}</p>
@@ -280,7 +280,7 @@ const AIEngineCard: React.FC<{
                   disabled={saving || !keyValue.trim()}
                   className="flex-1 py-2 rounded-xl bg-violet-500 text-white text-[11px] font-bold hover:bg-violet-600 disabled:opacity-40 transition-colors"
                 >
-                  {saving ? 'Saving…' : 'Save & Connect'}
+                  {saving ? 'Saving…' : 'Save'}
                 </button>
                 <button
                   onClick={() => setEditing(false)}
@@ -374,7 +374,7 @@ const CustomApisSection: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-[13px] font-bold text-gray-900 dark:text-white">Custom APIs & Webhooks</h3>
-          <p className="text-[11px] text-gray-400 dark:text-white/30 mt-0.5">Define your own pull/push endpoints without editing .env</p>
+          <p className="text-[11px] text-gray-400 dark:text-white/30 mt-0.5">Save endpoint definitions (name, URL, method) in the local database. They are stored only; UserMap does not call them yet.</p>
         </div>
         <button
           onClick={() => setShowForm(true)}
@@ -478,7 +478,8 @@ export const ConnectorsPage: React.FC<ConnectorsPageProps> = () => {
     await fetch(`/api/connectors/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ enabled, last_status: enabled ? 'connected' : 'disconnected' }),
+      // Disconnecting also clears the saved token or URL.
+      body: JSON.stringify({ enabled, last_status: enabled ? 'connected' : 'disconnected', ...(enabled ? {} : { config: {} }) }),
     });
     fetchConnectors();
   }, [fetchConnectors]);
@@ -550,7 +551,7 @@ export const ConnectorsPage: React.FC<ConnectorsPageProps> = () => {
       {tab === 'ai' ? (
         <div className="space-y-6">
           <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-white dark:bg-white/[0.03] p-4 text-[12px] text-gray-500 dark:text-white/40 leading-relaxed">
-            <strong className="text-gray-700 dark:text-white/60">AI Engines</strong> power Prism Agent. Your API keys are stored in the local backend database — they never leave your device and no .env edits are required.
+            <strong className="text-gray-700 dark:text-white/60">AI Engines</strong> listed here are saved, unencrypted, in the local SQLite database so that your own scripts can read them from the API. The Prism chat page does not read this list: it uses the engine you pick in its own setup dialog, which keeps the key in this browser.
           </div>
 
           {loading ? (
@@ -586,11 +587,11 @@ export const ConnectorsPage: React.FC<ConnectorsPageProps> = () => {
           <div className="rounded-xl border border-black/[0.06] dark:border-white/[0.06] bg-white dark:bg-white/[0.03] p-4 text-[12px] text-gray-500 dark:text-white/40 leading-relaxed">
             {tab === 'pull' ? (
               <>
-                <strong className="text-gray-700 dark:text-white/60">Pull connectors</strong> continuously fetch your data from external platforms and import it into UserMap. Prism Agent then reads and structures this data automatically.
+                <strong className="text-gray-700 dark:text-white/60">Pull connectors</strong> are placeholders in this version. You can save your own access token and a sync interval (stored unencrypted in the local SQLite database), but nothing is fetched from these services yet. To get content in today, use Import in Data Studio.
               </>
             ) : (
               <>
-                <strong className="text-gray-700 dark:text-white/60">Push connectors</strong> send structured context events from UserMap to your automation tools (n8n, Make, or any custom webhook endpoint) whenever you update your knowledge graph.
+                <strong className="text-gray-700 dark:text-white/60">Push connectors</strong> are placeholders in this version. You can save a webhook URL for n8n, Make or any endpoint, but UserMap does not send events to it yet.
               </>
             )}
           </div>

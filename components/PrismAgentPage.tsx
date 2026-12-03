@@ -488,9 +488,9 @@ export const PrismAgentPage: React.FC<PrismAgentPageProps> = ({
           <div className="w-16 h-16 rounded-2xl bg-violet-500/10 flex items-center justify-center">
             <Bot size={28} className="text-violet-500" />
           </div>
-          <div className="text-[14px] font-black text-gray-900 dark:text-white">Connect an AI engine to activate Prism</div>
+          <div className="text-[14px] font-black text-gray-900 dark:text-white">Connect an AI engine to use the chat</div>
           <div className="text-[12px] text-gray-400 dark:text-white/40 max-w-xs">
-            Prism requires a live AI model. Connect ChatGPT, Claude, Gemini, or Ollama to get started.
+            The chat needs a language model that you provide: a local Ollama server, or your own API key for a hosted provider. The rest of the app works without one.
           </div>
           <button
             onClick={onOpenSetup}
