@@ -84,14 +84,16 @@ router.patch('/:id', (req: Request, res: Response) => {
 
 /**
  * POST /api/connectors/:id/sync
- * Trigger an immediate sync attempt (mark last_run / last_status).
+ * Record a sync request (last_run + a log entry). There is no fetcher for
+ * any connector type yet, so this does not contact the external service and
+ * leaves last_status unchanged.
  */
 router.post('/:id/sync', (req: Request, res: Response) => {
   const db = getDb();
   const row = db.prepare('SELECT * FROM connector_config WHERE id = ?').get(req.params.id) as ConnectorConfig | undefined;
   if (!row) return res.status(404).json({ error: 'Not found' });
 
-  db.prepare(`UPDATE connector_config SET last_run = datetime('now'), last_status = 'syncing', updated_at = datetime('now') WHERE id = ?`)
+  db.prepare(`UPDATE connector_config SET last_run = datetime('now'), updated_at = datetime('now') WHERE id = ?`)
     .run(req.params.id);
 
   appendLog({
@@ -99,10 +101,10 @@ router.post('/:id/sync', (req: Request, res: Response) => {
     source_tool: row.connector_type,
     actor: 'user',
     object_ref: row.name,
-    summary: `Manual sync triggered for ${row.name}`,
+    summary: `Sync requested for ${row.name} (no fetcher implemented; nothing was pulled)`,
   });
 
-  res.json({ ok: true, message: `Sync triggered for ${row.name}` });
+  res.json({ ok: true, message: `Sync request recorded for ${row.name}; no fetcher is implemented` });
 });
 
 /**

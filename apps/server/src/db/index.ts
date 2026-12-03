@@ -70,7 +70,7 @@ function initSchema(db: Database.Database): void {
         VALUES (new.id, new.content, new.metadata);
     END;
 
-    -- Lifecycle event logs (Phase 5 Final)
+    -- Lifecycle event logs
     CREATE TABLE IF NOT EXISTS logs (
       id           INTEGER PRIMARY KEY AUTOINCREMENT,
       event_type   TEXT    NOT NULL,
@@ -84,7 +84,7 @@ function initSchema(db: Database.Database): void {
       created_at   TEXT    NOT NULL DEFAULT (datetime('now'))
     );
 
-    -- Per-source sync checkpoints (Phase 5 Final)
+    -- Per-source sync checkpoints (reserved: nothing writes to this table yet)
     CREATE TABLE IF NOT EXISTS sync_state (
       id           INTEGER PRIMARY KEY AUTOINCREMENT,
       tool         TEXT    NOT NULL UNIQUE,
