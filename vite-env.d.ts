@@ -1,9 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_AUTH_POOL_ID: string
-  readonly VITE_AUTH_CLIENT_ID: string
-  readonly VITE_API_BASE_URL: string
+  readonly VITE_OLLAMA_URL?: string
+  readonly VITE_CLAUDE_PROXY_URL?: string
 }
 
 interface ImportMeta {
