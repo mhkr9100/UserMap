@@ -95,7 +95,7 @@ const App: React.FC = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-gray-900">Slack</div>
-                <div className="text-xs text-gray-400">Connect your workspace to sync messages</div>
+                <div className="text-xs text-gray-400">Stores an OAuth token from your own Slack app. Messages are not synced yet.</div>
               </div>
               {slackConnected ? (
                 <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
@@ -112,22 +112,6 @@ const App: React.FC = () => {
                 </button>
               )}
             </div>
-
-            {/* Future tools — coming soon */}
-            {(['GitHub', 'Gmail', 'Google Drive'] as const).map((tool) => (
-              <div key={tool} className="flex items-center gap-4 px-5 py-4 opacity-50">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-200 text-xs font-bold text-gray-500">
-                  {tool.slice(0, 2).toUpperCase()}
-                </div>
-                <div className="flex-1">
-                  <div className="font-semibold text-gray-900">{tool}</div>
-                  <div className="text-xs text-gray-400">Coming soon</div>
-                </div>
-                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-400">
-                  Soon
-                </span>
-              </div>
-            ))}
           </div>
 
           {slackError && (
