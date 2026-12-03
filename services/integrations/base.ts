@@ -244,3 +244,29 @@ export function handleOAuthCallback(integrationId: IntegrationId): void {
     // Close the popup after a brief delay so the opener can read localStorage.
     window.setTimeout(() => window.close(), 300);
 }
+
+/**
+ * Prepare a conversation for chat APIs that take the system prompt
+ * separately and expect only user/assistant turns.
+ *
+ * - Leading system messages (the caller's instructions) are returned as
+ *   `system`, to be combined with the adapter's own prompt.
+ * - Later system messages (tool results appended by the agent loop) are kept
+ *   in place as user turns, so the model actually sees them.
+ */
+export function splitSystemMessages(messages: ChatMessage[]): {
+    system: string;
+    turns: Array<{ role: 'user' | 'assistant'; content: string }>;
+} {
+    let i = 0;
+    const leading: string[] = [];
+    while (i < messages.length && messages[i].role === 'system') {
+        leading.push(messages[i].content);
+        i++;
+    }
+    const turns = messages.slice(i).map((m) => ({
+        role: m.role === 'assistant' ? ('assistant' as const) : ('user' as const),
+        content: m.content
+    }));
+    return { system: leading.join('\n\n'), turns };
+}

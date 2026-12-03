@@ -12,7 +12,7 @@
  * query parameter, so no proxy is needed.
  */
 
-import { BaseAdapter } from './base';
+import { BaseAdapter, splitSystemMessages } from './base';
 import type {
     IntegrationId,
     IntegrationConnection,
@@ -95,7 +95,8 @@ export class GeminiAdapter extends BaseAdapter {
         const connection = this.loadConnection();
         if (!connection) throw new Error('Gemini is not connected. Please add your API key.');
 
-        const systemPrompt = buildSystemPrompt(contextItems);
+        const { system, turns } = splitSystemMessages(messages);
+        const systemPrompt = [buildSystemPrompt(contextItems), system].filter(Boolean).join('\n\n');
 
         // Gemini uses a "contents" array; system prompt injected as first user turn.
         const contents: GeminiContent[] = [];
@@ -104,8 +105,7 @@ export class GeminiAdapter extends BaseAdapter {
         contents.push({ role: 'user', parts: [{ text: systemPrompt }] });
         contents.push({ role: 'model', parts: [{ text: 'Understood. I have your UserMap context loaded and am ready to assist.' }] });
 
-        for (const msg of messages) {
-            if (msg.role === 'system') continue;
+        for (const msg of turns) {
             contents.push({
                 role: msg.role === 'assistant' ? 'model' : 'user',
                 parts: [{ text: msg.content }]
