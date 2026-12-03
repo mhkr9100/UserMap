@@ -1,17 +1,9 @@
 /**
- * Fix Pack A — Integration tests
+ * Server tests: database schema, seed data and the memory extractor.
  *
- * These tests verify that the canonical backend routes behave correctly
- * with real SQLite (in-memory via USERMAP_DATA_DIR=:memory: workaround)
- * and that no mock/hardcoded data leaks into runtime paths.
- *
- * Tests cover:
- *  - /api/import pipeline (lifecycle logs emitted, document written to DB)
- *  - /api/prism/context (real FTS search, truthful empty response)
- *  - /api/logs (real DB reads, no seeded demo data)
- *  - /api/connectors (real status from DB, direction='ai' supported)
- *  - /api/dashboard/summary (real log aggregation)
- *  - /api/custom-apis (CRUD)
+ * These run against a real SQLite file in a temporary directory
+ * (USERMAP_DATA_DIR) and exercise the database layer and the extraction
+ * logic directly. They do not start the HTTP server.
  */
 
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
@@ -34,11 +26,11 @@ beforeAll(() => {
 beforeEach(() => {
   // Re-initialize DB for each test (fresh state)
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const mod = require('./apps/server/src/db/index.ts') as { getDb: () => Database.Database };
+  const mod = require('../src/db/index.ts') as { getDb: () => Database.Database };
   db = mod.getDb();
 });
 
-describe('DB schema — Fix Pack A tables exist', () => {
+describe('DB schema — tables exist', () => {
   it('import_jobs table is created', () => {
     const row = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='import_jobs'").get();
     expect(row).toBeTruthy();
@@ -209,11 +201,11 @@ describe('connector_config — AI engines', () => {
 
     db.prepare(`
       UPDATE connector_config SET config=?, enabled=1, last_status='connected', updated_at=datetime('now') WHERE id=?
-    `).run(JSON.stringify({ api_key: 'sk-test-key-placeholder' }), row.id);
+    `).run(JSON.stringify({ api_key: 'test-key-placeholder' }), row.id);
 
     const updated = db.prepare('SELECT config FROM connector_config WHERE id=?').get(row.id) as { config: string };
     const config = JSON.parse(updated.config) as { api_key: string };
-    expect(config.api_key).toBe('sk-test-key-placeholder');
+    expect(config.api_key).toBe('test-key-placeholder');
   });
 });
 
@@ -260,7 +252,7 @@ import {
   contentHash,
   jaccardSimilarity,
   detectConflict,
-} from './apps/server/src/services/prismMemoryExtractor.ts';
+} from '../src/services/prismMemoryExtractor.ts';
 
 describe('prismMemoryExtractor — extraction logic', () => {
   it('extracts a decision from text mentioning "because"', () => {

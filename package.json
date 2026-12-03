@@ -13,21 +13,16 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
+    "test": "vitest run",
     "dev:app": "concurrently -k \"vite\" \"wait-on tcp:3000 && cross-env NODE_ENV=development electron .\"",
     "build:app": "npm run build && electron-builder",
     "dev:server": "npm run dev --workspace=apps/server",
     "build:server": "npm run build --workspace=apps/server",
-    "build:desktop": "npm run build --workspace=apps/desktop",
-    "gen:manifest": "node scripts/make-manifest.mjs",
-    "gen:bundle": "node scripts/make-bundle.mjs",
-    "gen:all": "npm run gen:manifest && npm run gen:bundle"
+    "build:desktop": "npm run build --workspace=apps/desktop"
   },
   "dependencies": {
-    "amazon-cognito-identity-js": "^6.3.12",
     "framer-motion": "^11.18.2",
-    "jszip": "^3.10.1",
     "lucide-react": "^0.475.0",
-    "motion": "^11.18.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

@@ -255,7 +255,7 @@ router.post('/', upload.single('file'), async (req: Request, res: Response) => {
     `).run(JSON.stringify([documentId]), jobId);
 
     appendLog({
-      event_type: 'vector.indexed',
+      event_type: 'import.indexed',
       source_tool: 'import',
       actor: 'system',
       object_ref: `doc:${documentId}`,
@@ -409,7 +409,7 @@ router.post('/text', async (req: Request, res: Response) => {
     `).run(JSON.stringify([documentId]), jobId);
 
     appendLog({
-      event_type: 'vector.indexed',
+      event_type: 'import.indexed',
       source_tool: 'import',
       actor: 'system',
       object_ref: `doc:${documentId}`,

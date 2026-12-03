@@ -22,9 +22,10 @@ const app = express();
 // Middleware
 app.use(cors({
   origin: (origin, cb) => {
-    // Allow requests from the desktop app, localhost, and no-origin (native clients)
+    // Allow requests from pages served on this machine (any loopback
+    // spelling) and requests with no Origin header (curl, native clients).
     if (!origin) return cb(null, true);
-    const allowed = /^https?:\/\/localhost(:\d+)?$/.test(origin);
+    const allowed = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
     if (allowed) {
       cb(null, true);
     } else {

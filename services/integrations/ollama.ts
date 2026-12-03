@@ -14,7 +14,7 @@
  * dev origin (e.g. `http://localhost:3000`).
  */
 
-import { BaseAdapter } from './base';
+import { BaseAdapter, splitSystemMessages } from './base';
 import type {
     IntegrationId,
     IntegrationConnection,
@@ -86,13 +86,12 @@ export class OllamaAdapter extends BaseAdapter {
 
         const { baseUrl, model } = JSON.parse(connection.accessToken) as { baseUrl: string; model: string };
 
-        const systemContent = buildSystemPrompt(contextItems);
+        const { system, turns } = splitSystemMessages(messages);
+        const systemContent = [buildSystemPrompt(contextItems), system].filter(Boolean).join('\n\n');
 
         const ollamaMessages = [
             { role: 'system', content: systemContent },
-            ...messages
-                .filter((m) => m.role !== 'system')
-                .map((m) => ({ role: m.role, content: m.content }))
+            ...turns
         ];
 
         const res = await fetch(`${baseUrl}/api/chat`, {

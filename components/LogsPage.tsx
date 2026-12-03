@@ -30,18 +30,20 @@ const SEVERITY_COLORS: Record<string, string> = {
 };
 
 const EVENT_TYPES = [
-  'connector.pull.success',
-  'connector.pull.error',
-  'connector.sync.triggered',
-  'connector.disconnected',
+  'import.received',
+  'import.parsed',
   'prism.classify',
   'prism.structure',
-  'prism.feedback.learned',
-  'user.create',
-  'user.update',
-  'user.delete',
-  'push.webhook.sent',
-  'push.webhook.failed',
+  'db.write',
+  'prism.extract',
+  'import.indexed',
+  'error.import',
+  'connector.sync.triggered',
+  'connector.disconnected',
+  'custom_api.created',
+  'custom_api.deleted',
+  'chat.retrieve',
+  'chat.answer',
 ];
 
 function formatTimestamp(ts: string): string {
@@ -132,7 +134,7 @@ export const LogsPage: React.FC = () => {
           <div>
             <h1 className="text-[14px] font-black text-gray-900 dark:text-white uppercase tracking-widest">Logs</h1>
             <p className="text-[11px] text-gray-400 dark:text-white/30">
-              End-to-end lifecycle timeline — {total} event{total !== 1 ? 's' : ''} total
+              Events recorded by the local server — {total} event{total !== 1 ? 's' : ''} total
             </p>
           </div>
           <button

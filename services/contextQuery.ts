@@ -1,23 +1,12 @@
 /**
- * contextQuery — unified context retrieval across all connected tools.
+ * contextQuery — merge context items from the browser-side tool adapters.
  *
- * This service is the local equivalent of the `/api/context` endpoint described
- * in the Phase 2 architecture.  It runs entirely in the browser / local app:
+ * For each requested adapter that has a stored connection, call its
+ * `fetchContext`, then merge the results and sort them newest first.
  *
- *  1. For each connected tool, load the stored IntegrationConnection.
- *  2. Call the adapter's `fetchContext` to retrieve relevant items.
- *  3. Merge and sort results by date (newest first).
- *  4. Return a ContextQueryResponse.
- *
- * External AI tools (ChatGPT plugin, Claude, etc.) can request context by
- * calling the companion local API server (e.g. a Tauri sidecar or lightweight
- * Express process) which in turn invokes this module.  The API contract is:
- *
- *   POST /api/context
- *   { "query": "...", "sources": ["slack","github","gmail"], "limit": 5 }
- *   → ContextQueryResponse
- *
- * See docs/local-api.md for full OpenAPI spec.
+ * Note: no screen in the app calls this module at the moment; it is covered
+ * by services/contextQuery.test.ts. Searching imported documents is done by
+ * the local server instead (POST /api/context in apps/server).
  */
 
 import type { IntegrationId, ContextQueryResponse, ToolContextItem } from '../types';

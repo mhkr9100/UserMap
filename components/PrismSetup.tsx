@@ -91,9 +91,9 @@ export const PrismSetup: React.FC<PrismSetupProps> = ({ isOpen, onComplete }) =>
                                     <Bot size={40} />
                                 </div>
                                 <div className="space-y-2">
-                                    <h1 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white uppercase">Initialize Prism</h1>
+                                    <h1 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white uppercase">Set up an AI engine</h1>
                                     <p className="text-gray-500 dark:text-white/40 text-sm max-w-md mx-auto">
-                                        Your personal Context Engineer needs a brain to analyze, arrange, and manage your life's data.
+                                        Optional. The Prism chat page needs a language model: either a local Ollama instance or your own API key for a hosted provider. Everything else in UserMap works without one.
                                     </p>
                                 </div>
                                 <button 
@@ -103,14 +103,20 @@ export const PrismSetup: React.FC<PrismSetupProps> = ({ isOpen, onComplete }) =>
                                     Choose Engine
                                     <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
                                 </button>
+                                <button
+                                    onClick={onComplete}
+                                    className="block mx-auto text-[11px] font-semibold text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                                >
+                                    Skip for now
+                                </button>
                             </div>
                         )}
 
                         {step === 'selection' && (
                             <div className="space-y-8">
                                 <div className="text-center">
-                                    <h2 className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-widest">Select Your Brain</h2>
-                                    <p className="text-xs text-gray-400 mt-2">Where should Prism's intelligence run?</p>
+                                    <h2 className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-widest">Choose an engine</h2>
+                                    <p className="text-xs text-gray-400 mt-2">Keys are kept in this browser's localStorage and sent only to the provider you pick.</p>
                                 </div>
 
                                 {error && (
@@ -135,7 +141,7 @@ export const PrismSetup: React.FC<PrismSetupProps> = ({ isOpen, onComplete }) =>
                                                     {option.label}
                                                 </div>
                                                 <div className="text-[10px] text-gray-500 dark:text-white/40 leading-relaxed">
-                                                    {option.id === 'ollama' ? 'Local-first. Runs offline on your hardware.' : 'Cloud-powered. High speed and reasoning.'}
+                                                    {option.id === 'ollama' ? 'Local. Needs Ollama running on this machine.' : 'Hosted. Needs your own API key.'}
                                                 </div>
                                             </div>
                                             <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -144,6 +150,12 @@ export const PrismSetup: React.FC<PrismSetupProps> = ({ isOpen, onComplete }) =>
                                         </button>
                                     ))}
                                 </div>
+                                <button
+                                    onClick={onComplete}
+                                    className="block mx-auto text-[11px] font-semibold text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                                >
+                                    Skip for now
+                                </button>
                             </div>
                         )}
 
@@ -157,7 +169,7 @@ export const PrismSetup: React.FC<PrismSetupProps> = ({ isOpen, onComplete }) =>
                                         <Globe size={24} className="text-violet-500" />
                                     </div>
                                     <h2 className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-widest">Authorize {aiOptions.find(i => i.id === selectedEngine)?.label}</h2>
-                                    <p className="text-xs text-gray-400 mt-2">Enter your API key to power Prism's analysis.</p>
+                                    <p className="text-xs text-gray-400 mt-2">Enter your own API key for this provider.</p>
                                 </div>
 
                                 <div className="space-y-4 max-w-sm mx-auto">
@@ -166,7 +178,7 @@ export const PrismSetup: React.FC<PrismSetupProps> = ({ isOpen, onComplete }) =>
                                             type="password"
                                             value={apiKey}
                                             onChange={(e) => setApiKey(e.target.value)}
-                                            placeholder="sk-..."
+                                            placeholder="API key"
                                             className="w-full h-12 bg-gray-50 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-4 text-sm focus:border-violet-500 outline-none dark:text-white"
                                         />
                                         {isConnecting && (
@@ -197,16 +209,16 @@ export const PrismSetup: React.FC<PrismSetupProps> = ({ isOpen, onComplete }) =>
                                     <CheckCircle2 size={40} />
                                 </motion.div>
                                 <div className="space-y-2">
-                                    <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white uppercase">Prism is Online</h2>
+                                    <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white uppercase">Engine connected</h2>
                                     <p className="text-gray-500 dark:text-white/40 text-sm max-w-sm mx-auto leading-relaxed">
-                                        Intelligence core established. Prism can now pull data from your tools and organize them into your structured UserMap.
+                                        The Prism chat page will use this engine. You can change it later from the Prism Agent page.
                                     </p>
                                 </div>
                                 <button 
                                     onClick={onComplete}
                                     className="h-14 px-10 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-black font-black uppercase tracking-widest text-xs mt-8 hover:scale-105 transition-transform shadow-xl"
                                 >
-                                    Enter Workspace
+                                    Continue
                                 </button>
                             </div>
                         )}

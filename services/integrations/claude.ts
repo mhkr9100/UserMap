@@ -14,7 +14,7 @@
  * configure a CORS proxy (`VITE_CLAUDE_PROXY_URL` env var).
  */
 
-import { BaseAdapter } from './base';
+import { BaseAdapter, splitSystemMessages } from './base';
 import type {
     IntegrationId,
     IntegrationConnection,
@@ -102,15 +102,14 @@ export class ClaudeAdapter extends BaseAdapter {
         const connection = this.loadConnection();
         if (!connection) throw new Error('Claude is not connected. Please add your API key.');
 
-        const systemPrompt = buildSystemPrompt(contextItems);
+        const { system, turns } = splitSystemMessages(messages);
+        const systemPrompt = [buildSystemPrompt(contextItems), system].filter(Boolean).join('\n\n');
 
         const payload = {
             model: DEFAULT_MODEL,
             max_tokens: MAX_TOKENS,
             system: systemPrompt,
-            messages: messages
-                .filter((m) => m.role !== 'system')
-                .map((m) => ({ role: m.role, content: m.content }))
+            messages: turns
         };
 
         const res = await fetch(`${ANTHROPIC_API_BASE}/v1/messages`, {

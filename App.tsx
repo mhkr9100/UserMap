@@ -93,7 +93,7 @@ const App: React.FC = () => {
   const renderPage = () => {
     switch (activePage) {
       case 'dashboard':
-        return <DashboardPage tree={userMapTree} onNavigate={setActivePage} />;
+        return <DashboardPage tree={userMapTree} onNavigate={setActivePage} connectedAICount={connectedAICount} />;
       case 'data-studio':
         return (
           <DataStudioPage
@@ -130,7 +130,7 @@ const App: React.FC = () => {
       case 'docs':
         return <DocsPage />;
       default:
-        return <DashboardPage tree={userMapTree} onNavigate={setActivePage} />;
+        return <DashboardPage tree={userMapTree} onNavigate={setActivePage} connectedAICount={connectedAICount} />;
     }
   };
 

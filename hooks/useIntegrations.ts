@@ -65,6 +65,9 @@ function buildRedirectUri(integrationId: IntegrationId): string {
     return `${window.location.origin}/oauth/callback/${integrationId}`;
 }
 
+/** Fired on window when a connection is added or removed in this tab. */
+const CHANGE_EVENT = 'usermap:integrations-changed';
+
 export function useIntegrations() {
     const [statuses, setStatuses] = useState<Record<IntegrationId, IntegrationStatus>>(readAllStatuses);
     const [accountNames, setAccountNames] = useState<Partial<Record<IntegrationId, string>>>(() => {
@@ -76,19 +79,29 @@ export function useIntegrations() {
         return names;
     });
 
-    // Re-read from localStorage whenever the hook mounts (handles page refresh).
+    // Re-read from localStorage when the hook mounts (handles page refresh)
+    // and whenever another instance of this hook connects or disconnects a
+    // tool, so every component using the hook shows the same state.
     useEffect(() => {
-        setStatuses(readAllStatuses());
-        const names: Partial<Record<IntegrationId, string>> = {};
-        for (const id of Object.keys(ADAPTERS) as IntegrationId[]) {
-            const name = readAccountName(id);
-            if (name) names[id] = name;
-        }
-        setAccountNames(names);
+        const refresh = () => {
+            setStatuses(readAllStatuses());
+            const names: Partial<Record<IntegrationId, string>> = {};
+            for (const id of Object.keys(ADAPTERS) as IntegrationId[]) {
+                const name = readAccountName(id);
+                if (name) names[id] = name;
+            }
+            setAccountNames(names);
+        };
+        refresh();
+        window.addEventListener(CHANGE_EVENT, refresh);
+        return () => window.removeEventListener(CHANGE_EVENT, refresh);
     }, []);
 
     const setStatus = useCallback((id: IntegrationId, status: IntegrationStatus) => {
         setStatuses((prev) => ({ ...prev, [id]: status }));
+        if (status === 'connected' || status === 'disconnected') {
+            window.dispatchEvent(new Event(CHANGE_EVENT));
+        }
     }, []);
 
     /**

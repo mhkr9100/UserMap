@@ -22,7 +22,7 @@ export interface PageNode {
 }
 
 // ---------------------------------------------------------------------------
-// Integrations (Phase 2-4)
+// Integrations
 // ---------------------------------------------------------------------------
 
 /** Canonical tool identifiers supported by UserMap. */
@@ -80,7 +80,7 @@ export interface ContextQueryResponse {
 }
 
 // ---------------------------------------------------------------------------
-// AI Chat (Phase 4)
+// AI Chat
 // ---------------------------------------------------------------------------
 
 /** A single message in an AI chat conversation. */
@@ -97,7 +97,7 @@ export interface AIChatResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Phase 5 Final: Logs
+// Logs
 // ---------------------------------------------------------------------------
 
 export type LogActor = 'system' | 'user' | 'prism';
@@ -132,7 +132,7 @@ export interface LogEvent {
 }
 
 // ---------------------------------------------------------------------------
-// Phase 5 Final: Connectors
+// Connectors
 // ---------------------------------------------------------------------------
 
 export type ConnectorDirection = 'pull' | 'push' | 'ai';
@@ -153,7 +153,7 @@ export interface ConnectorConfig {
 }
 
 // ---------------------------------------------------------------------------
-// Custom APIs & Webhooks (Fix Pack A)
+// Custom APIs & Webhooks
 // ---------------------------------------------------------------------------
 
 export interface CustomApi {
@@ -170,7 +170,7 @@ export interface CustomApi {
 }
 
 // ---------------------------------------------------------------------------
-// Import Jobs (Fix Pack A)
+// Import Jobs
 // ---------------------------------------------------------------------------
 
 export interface ImportJob {
@@ -187,7 +187,7 @@ export interface ImportJob {
 }
 
 // ---------------------------------------------------------------------------
-// Phase 5 Final: MindMap node position metadata
+// MindMap node position metadata
 // ---------------------------------------------------------------------------
 
 export interface MindMapNodeMeta {

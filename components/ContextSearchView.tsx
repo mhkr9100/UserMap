@@ -1,5 +1,5 @@
 /**
- * ContextSearchView — Phase 3 feature: full-text search + filter UI.
+ * ContextSearchView — keyword search + filter UI over the map held in the browser.
  *
  * - Keyword search across all context entries (label + value + category).
  * - Filter by importance (high / medium / low) and category.
